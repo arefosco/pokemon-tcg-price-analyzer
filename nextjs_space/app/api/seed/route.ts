@@ -158,15 +158,8 @@ export async function POST(request: Request) {
         if (!card?.id) continue;
 
         try {
-          // Generate PSA grade based on rarity (simulation)
-          const rarityGrades: Record<string, number[]> = {
-            'Rare Holo': [8, 9, 10],
-            'Rare': [7, 8, 9],
-            'Uncommon': [6, 7, 8],
-            'Common': [5, 6, 7],
-          };
-          const grades = rarityGrades[card.rarity ?? ''] ?? [5, 6, 7, 8, 9];
-          const psaGrade = grades[Math.floor(Math.random() * grades.length)];
+          // Sem nota PSA simulada: graduações reais vêm só da PokemonPriceTracker (source 'pricetracker').
+          const psaGrade: number | null = null;
 
           await prisma.card.upsert({
             where: { id: card.id },

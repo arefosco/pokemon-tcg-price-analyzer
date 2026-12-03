@@ -3,6 +3,7 @@ import { prisma } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 300; // 5 minutos
+const MAX_PRICE_RATIO = 3;
 
 function calculateMomentum(snapshots: Array<{ priceMarket: number | null; timestamp: Date }>) {
   if (snapshots.length < 2) return 0;
@@ -141,6 +142,10 @@ export async function POST() {
       }
 
       if (buyPrice === 0) continue;
+
+      // ponytail: a pokemontcg.io às vezes associa no Cardmarket outro produto (ex.: Bulbasaur comum a € 80).
+      // Diferença > MAX_PRICE_RATIO entre mercados = pareamento suspeito, não arbitragem. Pareamento por variante é o upgrade.
+      if (sellPrice / buyPrice > MAX_PRICE_RATIO) continue;
 
       const buyFee = buySource === 'tcgplayer' ? settings.tcgplayerFee : settings.cardmarketFee;
       // Taxa de venda: usa marketplaceFee (12% padrão) para revenda no Brasil
