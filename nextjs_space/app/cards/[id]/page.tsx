@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/db';
+import { calcPsaOpportunities } from '@/lib/pricetracker';
 import Header from '@/components/header';
 import CardDetail from '@/components/card-detail';
 import { notFound } from 'next/navigation';
@@ -58,7 +59,6 @@ export default async function CardPage({ params }: { params: { id: string } }) {
   const tcgMarketUsd = tcgPrices?.priceMarket ?? 0;
   const cmMarketEur = cmPrices?.priceMarket ?? 0;
   const cmMarketUsd = cmMarketEur * settings.fxRateEurUsd;
-  const basePrice = tcgMarketUsd || cmMarketUsd || 10;
 
   const tcgMomentum = calculateMomentum(tcgSnapshots.map(s => ({ priceMarket: s.priceMarket, timestamp: s.timestamp })));
   const cmMomentum = calculateMomentum(cmSnapshots.map(s => ({ priceMarket: s.priceMarket, timestamp: s.timestamp })));
@@ -88,25 +88,8 @@ export default async function CardPage({ params }: { params: { id: string } }) {
   const spread = sellPrice - buyPrice;
   const opportunityScore = calculateOpportunityScore(roi, netProfit, avgMomentum, spread);
 
-  // Calculate PSA opportunities sorted by ROI descending
-  const psaOpportunities = psaSnapshots.length > 0 
-    ? psaSnapshots.map(snap => {
-        const pBuy = (snap.priceMarket ?? 0) * 0.85;
-        const pSell = (snap.priceMarket ?? 0) * 1.1;
-        const pProfit = pSell * (1 - settings.tcgplayerFee) - pBuy * (1 + settings.tcgplayerFee) - settings.shippingCost;
-        const pRoi = pBuy > 0 ? (pProfit / (pBuy + settings.shippingCost)) * 100 : 0;
-        return { grade: snap.psaGrade!, buyPrice: pBuy, sellPrice: pSell, profit: pProfit, roi: pRoi };
-      })
-    : [10, 9, 8, 7, 6].map(grade => {
-        const mult: Record<number, number> = { 10: 5, 9: 2.5, 8: 1.5, 7: 1.2, 6: 1 };
-        const pBuy = basePrice * mult[grade] * 0.85;
-        const pSell = basePrice * mult[grade] * 1.1;
-        const pProfit = pSell * (1 - settings.tcgplayerFee) - pBuy * (1 + settings.tcgplayerFee) - settings.shippingCost;
-        const pRoi = pBuy > 0 ? (pProfit / (pBuy + settings.shippingCost)) * 100 : 0;
-        return { grade, buyPrice: pBuy, sellPrice: pSell, profit: pProfit, roi: pRoi };
-      });
-  
-  psaOpportunities.sort((a, b) => b.roi - a.roi);
+  // Oportunidades PSA só com vendas graduadas reais (PokemonPriceTracker); sem dado real, lista vazia.
+  const psaOpportunities = calcPsaOpportunities(psaSnapshots, tcgMarketUsd, settings);
 
   const priceHistory = card.priceSnapshots.filter(s => s.source !== 'pricetracker').map(s => ({
     priceLow: s.priceLow,

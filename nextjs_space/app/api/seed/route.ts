@@ -5,11 +5,6 @@ export const dynamic = 'force-dynamic';
 export const maxDuration = 300;
 
 const POKEMON_API = 'https://api.pokemontcg.io/v2';
-const PRICETRACKER_API = 'https://www.pokemonpricetracker.com/api/v1';
-
-function getPriceTrackerApiKey(): string | null {
-  return process.env.PRICETRACKER_API_KEY ?? null;
-}
 
 interface ApiCard {
   id: string;
@@ -218,37 +213,7 @@ export async function POST(request: Request) {
             totalPrices++;
           }
 
-          // Fetch PSA graded prices from PokemonPriceTracker
-          const apiKey = getPriceTrackerApiKey();
-          if (apiKey) {
-            try {
-              const ptRes = await fetch(`${PRICETRACKER_API}/cards/search?q=${encodeURIComponent(card.name)}`, {
-                headers: { 'X-API-Key': apiKey }
-              });
-              if (ptRes.ok) {
-                const ptData = await ptRes.json();
-                const ptCard = ptData?.cards?.[0];
-                if (ptCard?.psa_prices) {
-                  for (const [grade, price] of Object.entries(ptCard.psa_prices)) {
-                    if (price && typeof price === 'number' && price > 0) {
-                      await prisma.priceSnapshot.create({
-                        data: {
-                          cardId: card.id,
-                          source: 'pricetracker',
-                          currency: 'USD',
-                          priceMarket: price,
-                          psaGrade: parseInt(grade.replace('psa', '')),
-                        },
-                      });
-                      totalPrices++;
-                    }
-                  }
-                }
-              }
-            } catch (ptErr) {
-              console.log(`PriceTracker fetch error for ${card.name}:`, ptErr);
-            }
-          }
+          // Preços PSA reais: buscados só para as melhores oportunidades, em /api/psa/refresh (economiza créditos).
 
           totalCards++;
         } catch (cardErr) {

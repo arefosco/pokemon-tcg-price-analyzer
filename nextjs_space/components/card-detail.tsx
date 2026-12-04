@@ -222,7 +222,7 @@ export default function CardDetail({ card, tcgPrices, cmPrices, spread, roi, net
           <div className="bg-[hsl(var(--card))] rounded-xl p-5 shadow-lg">
             <div className="flex items-center gap-2 mb-4">
               <Activity className="w-5 h-5 text-[hsl(var(--primary))]" />
-              <span className="font-semibold">Top 5 Oportunidades PSA por ROI</span>
+              <span className="font-semibold">Graduar para vender: top 5 notas PSA por ROI</span>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
@@ -237,6 +237,13 @@ export default function CardDetail({ card, tcgPrices, cmPrices, spread, roi, net
                   </tr>
                 </thead>
                 <tbody>
+                  {(psaOpportunities ?? []).length === 0 && (
+                    <tr>
+                      <td colSpan={6} className="px-3 py-4 text-center text-[hsl(var(--muted-foreground))]">
+                        Sem vendas PSA reais para esta carta ainda.
+                      </td>
+                    </tr>
+                  )}
                   {(psaOpportunities ?? []).map((opp, idx) => {
                     const labels: Record<number, string> = { 10: 'GEM MT', 9: 'MINT', 8: 'NM-MT', 7: 'NM', 6: 'EX-MT', 5: 'EX', 4: 'VG-EX', 3: 'VG', 2: 'GOOD', 1: 'PR' };
                     const colors: Record<number, string> = { 10: 'bg-gradient-to-r from-yellow-400 to-amber-500 text-black', 9: 'bg-green-500', 8: 'bg-blue-500', 7: 'bg-cyan-500', 6: 'bg-purple-500', 5: 'bg-gray-500', 4: 'bg-gray-600', 3: 'bg-gray-600', 2: 'bg-gray-700', 1: 'bg-gray-700' };
@@ -262,7 +269,7 @@ export default function CardDetail({ card, tcgPrices, cmPrices, spread, roi, net
                 </tbody>
               </table>
             </div>
-            <p className="text-xs text-[hsl(var(--muted-foreground))] mt-3">* Ordenado por ROI decrescente. Dados de preços PSA via PokemonPriceTracker API.</p>
+            <p className="text-xs text-[hsl(var(--muted-foreground))] mt-3">* Arbitragem de graduação: compra sem graduação (TCGplayer) + graduação PSA + frete, venda no eBay pela mediana das vendas da nota (taxa de 13%). Supõe que a carta receba a nota indicada. Vendas PSA via PokemonPriceTracker API.</p>
           </div>
 
           {/* Watchlist & Alert Buttons */}

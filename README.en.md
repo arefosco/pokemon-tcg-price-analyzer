@@ -26,7 +26,8 @@ The code is under the [MIT license](LICENSE). Price data belongs to the respecti
 3. **Opportunity calculation:** buy in the cheaper market and sell in the more expensive one, net of configurable fees (TCGplayer 10%, Cardmarket 5%, marketplace 12%), shipping (US$5) and FX (EUR→USD 1.08).
 4. **Quality control:** pairs where one market costs more than 3× the other are dropped. In practice this means the source matched different products (another version or condition of the card), not real arbitrage.
 5. **Ranking:** by score (ROI, profit, momentum and spread), ROI, liquidity and profit.
-6. **Usage:** filters, watchlist, alerts, CSV export, and an LLM chatbot (Abacus AI) for questions about cards.
+6. **Grading arbitrage (PSA):** for the best opportunities, fetches from PokemonPriceTracker (API v2) the real median eBay sale per PSA grade and checks whether it pays to buy the raw card, pay for grading (US$25) and sell it graded (13% fee).
+7. **Usage:** filters, watchlist, alerts, CSV export, and an LLM chatbot (Abacus AI) for questions about cards.
 
 **Stack:** Next.js 14, TypeScript, Prisma, PostgreSQL, Tailwind, Recharts.
 
@@ -40,6 +41,9 @@ The code is under the [MIT license](LICENSE). Price data belongs to the respecti
 | Combined potential profit of the top 20 | **US$1,081.89** |
 | High-score opportunities (≥ 70) | 7 |
 | Example | Team Rocket's Nidoking ex: buy at US$73.59 on TCGplayer, sell at €174.19 on Cardmarket, net profit US$79.60 (ROI 92.6%) |
+| PSA grading (top 5 cards, real eBay sales) | 4 of 5 with data; **only PSA 10 is profitable**. E.g. Maushold bought at US$86.48 and sold as PSA 10 at US$950: US$701 profit (ROI 560%). At PSA 9 every card loses money |
+
+![PSA grading arbitrage with real sales](docs/img/psa-graduacao.png)
 
 ## How to run (steps tested on 2026-12-02, Node 26, PostgreSQL 16)
 
@@ -53,7 +57,11 @@ npx next build && npx next start -p 3456
 # in another terminal: load the first batch (about 5 min) and compute opportunities
 curl -X POST http://localhost:3456/api/seed -H 'Content-Type: application/json' -d '{}'
 curl -X POST http://localhost:3456/api/opportunities/recalculate
+# optional: real PSA prices (requires PRICETRACKER_API_KEY in .env; 2 credits per card, free plan = 100/day)
+curl -X POST http://localhost:3456/api/psa/refresh
 ```
+
+Optional variables: `PSA_TOP_N` (cards checked, default 20) and `PSA_GRADING_COST_USD` (grading cost, default 25).
 
 ## Fixes made in this review (2026-12-02)
 
@@ -62,13 +70,16 @@ curl -X POST http://localhost:3456/api/opportunities/recalculate
 - **PSA grade:** the data load assigned a random PSA grade by rarity (`Math.random()`) and displayed it as if it were real data. The column now stays empty until real graded prices exist (PokemonPriceTracker).
 - **Suspicious-match filter** (more than 3× difference between markets): removes "opportunities" with ROIs of up to 1,764% that were different products, such as a common Charmander at US$0.70 compared with €113.
 - `tsconfig.tsbuildinfo` (build cache) was removed from the repository, and a `.gitignore` was added.
+- **PSA with real data:** the integration used PokemonPriceTracker's API v1 (no longer available), searched by name and took the first card, and, without data, made up PSA prices with fixed multipliers. Now: API v2, the card is identified by its TCGplayer product ID, only the best opportunities are checked (`/api/psa/refresh`), and grading arbitrage is computed; without a real sale, the page shows "no data".
 
 ## Limitations
 
 - The 3× filter is a heuristic: it can drop a real, large arbitrage, and it does not replace matching by variant and condition.
 - Data loading is slow and depends on pokemontcg.io being available. During the test the API was down for a few minutes (500 and 502 errors), and 6 of the batch's 25 sets failed (`Failed to fetch cards for set ...`).
 - The EUR→USD rate used in the calculation is a fixed value (1.08) in settings, not PTAX.
-- Not tested: the chatbot (requires `ABACUSAI_API_KEY`), PSA prices (require `PRICETRACKER_API_KEY`) and email alerts.
+- PSA arbitrage assumes the card gets the stated grade; in practice the grade is uncertain and PSA 10 is rare. It should be weighted by the PSA 10 rate (PSA population data).
+- PriceTracker's free plan (100 credits/day) covers about 50 cards per day.
+- The chatbot (LLM via Abacus AI) was tested on the live demo; email alerts were not tested.
 - `app/layout.tsx` loads a script from Abacus AI, the platform the app was generated on.
 
 The previous README, with the feature list and API reference, is in [`docs/README-original.md`](docs/README-original.md) (in Portuguese).
