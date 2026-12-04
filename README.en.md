@@ -58,10 +58,10 @@ npx next build && npx next start -p 3456
 curl -X POST http://localhost:3456/api/seed -H 'Content-Type: application/json' -d '{}'
 curl -X POST http://localhost:3456/api/opportunities/recalculate
 # optional: real PSA prices (requires PRICETRACKER_API_KEY in .env; 2 credits per card, free plan = 100/day)
-curl -X POST http://localhost:3456/api/psa/refresh
+curl -X POST -H "x-refresh-secret: $PSA_REFRESH_SECRET" http://localhost:3456/api/psa/refresh
 ```
 
-Optional variables: `PSA_TOP_N` (cards checked, default 20) and `PSA_GRADING_COST_USD` (grading cost, default 25).
+`PSA_REFRESH_SECRET` (required for `/api/psa/refresh`: protects the key's quota from third-party calls; cards refreshed in the last 24 h are skipped). Optional variables: `PSA_TOP_N` (cards checked, default 20) and `PSA_GRADING_COST_USD` (grading cost, default 25).
 
 ## Fixes made in this review (2026-12-02)
 
