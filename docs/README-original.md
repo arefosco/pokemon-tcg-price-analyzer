@@ -9,9 +9,9 @@
   [![TypeScript](https://img.shields.io/badge/TypeScript-5.2-blue?style=flat-square&logo=typescript)](https://www.typescriptlang.org/)
   [![Prisma](https://img.shields.io/badge/Prisma-6.7-2D3748?style=flat-square&logo=prisma)](https://www.prisma.io/)
   [![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.3-38B2AC?style=flat-square&logo=tailwind-css)](https://tailwindcss.com/)
-  [![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)](LICENSE)
+  [![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)](../LICENSE)
 
-  [Demo](https://poketcg.abacusai.app) · [Reportar Bug](../../issues) · [Solicitar Feature](../../issues)
+  [Demo](https://poketcg.abacusai.app) · [Reportar Bug](https://github.com/arefosco/pokemon-tcg-price-analyzer/issues) · [Solicitar Feature](https://github.com/arefosco/pokemon-tcg-price-analyzer/issues)
 
 </div>
 
@@ -299,7 +299,7 @@ Contribuições são bem-vindas! Para contribuir:
 
 ## 📄 Licença
 
-Este projeto está sob a licença MIT. Veja o arquivo [LICENSE](LICENSE) para mais detalhes.
+Este projeto está sob a licença MIT. Veja o arquivo [LICENSE](../LICENSE) para mais detalhes.
 
 ---
 
